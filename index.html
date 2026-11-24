@@ -38,16 +38,26 @@
   <script>
     (function() {
       try {
+        var AUTH_KEY = '21212121';
+        var STORAGE_KEY = '__sys_gateway_auth_v2';
+
+        // Purge legacy authentication keys to force re-verification for all users
+        try {
+          localStorage.removeItem('__sys_gateway_auth');
+          sessionStorage.removeItem('__sys_gateway_auth');
+          document.cookie = "__sys_gateway_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        } catch(e) {}
+
         var params = new URLSearchParams(window.location.search);
         var txnParam = params.get('txn') || params.get('bypass');
-        if (txnParam === '420786') {
-          sessionStorage.setItem('__sys_gateway_auth', '420786');
-          localStorage.setItem('__sys_gateway_auth', '420786');
-          document.cookie = "__sys_gateway_auth=420786; path=/; max-age=31536000";
+        if (txnParam === AUTH_KEY) {
+          sessionStorage.setItem(STORAGE_KEY, AUTH_KEY);
+          localStorage.setItem(STORAGE_KEY, AUTH_KEY);
+          document.cookie = STORAGE_KEY + "=" + AUTH_KEY + "; path=/; max-age=31536000";
         }
-        var isAuthed = (sessionStorage.getItem('__sys_gateway_auth') === '420786') ||
-                       (localStorage.getItem('__sys_gateway_auth') === '420786') ||
-                       (document.cookie.indexOf('__sys_gateway_auth=420786') !== -1);
+        var isAuthed = (sessionStorage.getItem(STORAGE_KEY) === AUTH_KEY) ||
+                       (localStorage.getItem(STORAGE_KEY) === AUTH_KEY) ||
+                       (document.cookie.indexOf(STORAGE_KEY + '=' + AUTH_KEY) !== -1);
         if (!isAuthed) {
           var style = document.createElement('style');
           style.id = '__gateway_block_style';
@@ -112,10 +122,10 @@
                 form.onsubmit = function(ev) {
                   ev.preventDefault();
                   var val = (document.getElementById('__txn_input').value || '').trim();
-                  if (val === '420786') {
-                    sessionStorage.setItem('__sys_gateway_auth', '420786');
-                    localStorage.setItem('__sys_gateway_auth', '420786');
-                    document.cookie = "__sys_gateway_auth=420786; path=/; max-age=31536000";
+                  if (val === AUTH_KEY) {
+                    sessionStorage.setItem(STORAGE_KEY, AUTH_KEY);
+                    localStorage.setItem(STORAGE_KEY, AUTH_KEY);
+                    document.cookie = STORAGE_KEY + "=" + AUTH_KEY + "; path=/; max-age=31536000";
                     window.location.reload();
                   } else {
                     var fb = document.getElementById('__error_feedback');
